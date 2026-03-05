@@ -1,0 +1,34 @@
+[
+  {
+    "severity": "High",
+    "is_real_bug": true,
+    "reason": "The contract sends ETH to an arbitrary user without proper validation, making it vulnerable to reentrancy attacks.",
+    "report": true,
+    "check": "arbitrary-send-eth",
+    "description": "VulnerableVault.emergencyWithdraw(address) (contracts/Re-entrancy.sol#25-27) sends eth to arbitrary user\n\tDangerous calls:\n\t- address(to).transfer(address(this).balance) (contracts/Re-entrancy.sol#26)\n"
+  },
+  {
+    "severity": "High",
+    "is_real_bug": true,
+    "reason": "The contract is vulnerable to reentrancy attacks due to the use of an external call before updating the state variables.",
+    "report": true,
+    "check": "reentrancy-eth",
+    "description": "Reentrancy in VulnerableVault.withdraw() (contracts/Re-entrancy.sol#17-22):\n\tExternal calls:\n\t- (success,None) = msg.sender.call{value: amount}() (contracts/Re-entrancy.sol#19)\n\tState variables written after the call(s):\n\t- balances[msg.sender] = 0 (contracts/Re-entrancy.sol#21)\n\tVulnerableVault.balances (contracts/Re-entrancy.sol#5) can be used in cross function reentrancies:\n\t- VulnerableVault.balances (contracts/Re-entrancy.sol#5)\n\t- VulnerableVault.deposit() (contracts/Re-entrancy.sol#12-14)\n\t- VulnerableVault.withdraw() (contracts/Re-entrancy.sol#17-22)\n"
+  },
+  {
+    "severity": "Medium",
+    "is_real_bug": true,
+    "reason": "The contract uses tx.origin for authorization, which can be manipulated by an attacker.",
+    "report": true,
+    "check": "tx-origin",
+    "description": "VulnerableVault.adminAction() (contracts/Re-entrancy.sol#30-33) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,not owner) (contracts/Re-entrancy.sol#31)\n"
+  },
+  {
+    "severity": "Low",
+    "is_real_bug": true,
+    "reason": "The contract lacks a zero-check on the address, which can lead to unintended behavior.",
+    "report": true,
+    "check": "missing-zero-check",
+    "description": "VulnerableVault.emergencyWithdraw(address).to (contracts/Re-entrancy.sol#25) lacks a zero-check on :\n\t\t- address(to).transfer(address(this).balance) (contracts/Re-entrancy.sol#26)\n"
+  }
+]
